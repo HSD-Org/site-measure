@@ -24,6 +24,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 GATE = Path(__file__).resolve().parent.parent / "gate" / "gate" / "frontend_gate.cjs"
 CATEGORIES = ("performance", "accessibility", "best-practices", "seo")
@@ -100,13 +101,20 @@ def read_lhr(path: Path) -> dict | None:
     if any(not isinstance(by_type.get(t), (int, float)) for t in BYTE_TYPES):
         return None
     return {"scores": scores, "lab": lab, "bytes": {t: int(by_type[t]) for t in BYTE_TYPES},
-            "lighthouse": lhr.get("lighthouseVersion"), "agent": (lhr.get("environment") or {}).get("hostUserAgent")}
+            "lighthouse": lhr.get("lighthouseVersion"), "agent": (lhr.get("environment") or {}).get("hostUserAgent"),
+            "final_url": lhr.get("finalDisplayedUrl") or lhr.get("finalUrl")}
 
 
-def summarise_lighthouse(runs: list[dict | None], wanted: int) -> dict:
+def summarise_lighthouse(runs: list[dict | None], wanted: int, requested: str = "") -> dict:
     ok = [r for r in runs if r is not None]
     if len(ok) < wanted:
-        return {"red": f"lighthouse: {wanted - len(ok)} of {wanted} runs gave no complete result"}
+        return {"red": f"{wanted - len(ok)} of {wanted} runs gave no complete result"}
+    # W1 G2: a run that landed on another host scored that host, not the page asked for.
+    want_host = urlparse(requested).hostname if requested else None
+    off = sorted({r["final_url"] for r in ok if want_host and r.get("final_url")
+                  and urlparse(r["final_url"]).hostname != want_host})
+    if off:
+        return {"red": f"redirected to another host: {', '.join(off)}"}
     med = {c: statistics.median(r["scores"][c] for r in ok) for c in CATEGORIES}
     spread = {c: max(r["scores"][c] for r in ok) - min(r["scores"][c] for r in ok) for c in CATEGORIES}
     lab = {k: statistics.median(r["lab"][k] for r in ok) for k in LAB_BARS}
@@ -122,6 +130,7 @@ def summarise_lighthouse(runs: list[dict | None], wanted: int) -> dict:
         "bars": bars if not noisy else "noisy: spread over 10 points, bars not judged",
         "lighthouse": ok[0]["lighthouse"],
         "agent": ok[0]["agent"],
+        "final_url": ok[0].get("final_url"),
     }
 
 
@@ -149,11 +158,12 @@ def measure_page(site: dict, path: str, work: Path, runs: int) -> dict:
     for i in range(runs):
         out = work / "lighthouse" / site["id"] / f"{slug(path)}-{i + 1}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
+        out.unlink(missing_ok=True)  # W1 G1: a stale file from an earlier run must not read as this run
         run(["npx", "--no-install", "lighthouse", url, "--output=json", f"--output-path={out}", "--quiet",
              "--only-categories=" + ",".join(CATEGORIES), "--chrome-flags=--headless=new --no-sandbox"],
             timeout=300)
         lhrs.append(read_lhr(out))
-    row["lighthouse"] = summarise_lighthouse(lhrs, runs)
+    row["lighthouse"] = summarise_lighthouse(lhrs, runs, url)
     row["visual_difference"] = NOT_VISUAL
     row["lead_time"] = NOT_LEAD
     reds = [f"{k}: {row[k]['red']}" for k in ("gate", "lighthouse") if "red" in row[k]]
@@ -170,8 +180,11 @@ def load_sites(path: Path) -> list[dict]:
     if not sites:
         raise SystemExit("measure: sites.json lists no site; refusing to write an empty reading")
     for s in sites:
+        pages = s.get("pages") if isinstance(s, dict) else None
+        # W1 G3: pages is a non-empty LIST of paths starting with /, never a string walked by character.
+        pages_ok = isinstance(pages, list) and bool(pages) and all(isinstance(x, str) and x.startswith("/") for x in pages)
         if not (isinstance(s, dict) and s.get("id") and str(s.get("url", "")).startswith("https://")
-                and s.get("pages")):
+                and pages_ok):
             raise SystemExit(f"measure: sites.json entry is malformed: {s!r}")
     return sites
 

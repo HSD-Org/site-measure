@@ -26,10 +26,12 @@ def load(path: Path):
     return mod
 
 
-def lhr(perf=0.9, a11y=1.0, bp=1.0, seo=1.0, lcp=1800.0, cls=0.01, tbt=50.0) -> dict:
+def lhr(perf=0.9, a11y=1.0, bp=1.0, seo=1.0, lcp=1800.0, cls=0.01, tbt=50.0,
+        final="https://a.example/") -> dict:
     items = [{"resourceType": t, "transferSize": n} for t, n in
              (("script", 100000), ("stylesheet", 20000), ("image", 300000), ("font", 40000), ("total", 470000))]
     return {
+        "finalDisplayedUrl": final,
         "lighthouseVersion": "13.6.0",
         "environment": {"hostUserAgent": "HeadlessChrome"},
         "categories": {"performance": {"score": perf}, "accessibility": {"score": a11y},
@@ -119,12 +121,26 @@ def cases(m) -> list[tuple[str, bool]]:
     slow = [m.read_lhr(write(f"s{i}.json", lhr(lcp=3000.0))) for i in range(3)]
     s = m.summarise_lighthouse(slow, 3)
     out.append(("LCP over 2.5 s misses its bar", s["bars"]["lcp_ms"] is False))
+    # W1 G2: a run that landed on another host is RED; another path on the same host is not.
+    away = [m.read_lhr(write(f"rd{i}.json", lhr(final="https://parked.example/"))) for i in range(3)]
+    s = m.summarise_lighthouse(away, 3, "https://a.example/x/")
+    out.append(("a redirect to another host is RED", "red" in s and "parked.example" in s["red"]))
+    home = [m.read_lhr(write(f"rh{i}.json", lhr(final="https://a.example/x"))) for i in range(3)]
+    s = m.summarise_lighthouse(home, 3, "https://a.example/x/")
+    out.append(("same host, other path is not red", "red" not in s and s.get("final_url") == "https://a.example/x"))
 
     # ---- sites.json absent inputs (rule 10): omitted, null, empty, malformed
     for label, obj in (("sites omitted", {}), ("sites null", {"sites": None}), ("sites empty", {"sites": []}),
                        ("site without pages", {"sites": [{"id": "a", "url": "https://a/"}]}),
                        ("site on http", {"sites": [{"id": "a", "url": "http://a/", "pages": ["/"]}]}),
-                       ("site entry null", {"sites": [None]})):
+                       ("site entry null", {"sites": [None]}),
+                       # W1 G3: pages must be a list of paths starting with /
+                       ("pages as a string", {"sites": [{"id": "a", "url": "https://a/", "pages": "/about/"}]}),
+                       # "/" walked by character is ["/"], which every per-path check passes: only the list check refuses it
+                       ("pages as the string /", {"sites": [{"id": "a", "url": "https://a/", "pages": "/"}]}),
+                       ("pages empty list", {"sites": [{"id": "a", "url": "https://a/", "pages": []}]}),
+                       ("page without leading slash", {"sites": [{"id": "a", "url": "https://a/", "pages": ["about/"]}]}),
+                       ("page null", {"sites": [{"id": "a", "url": "https://a/", "pages": [None]}]})):
         try:
             m.load_sites(write("s.json", obj))
             out.append((f"{label} refused", False))
@@ -161,7 +177,17 @@ def cases(m) -> list[tuple[str, bool]]:
         out.append(("gate absent reads not measured, not red",
                     "not_measured" in row["gate"] and "red" not in row["gate"] and "passed" not in row["gate"]))
         out.append(("a page whose Lighthouse wrote nothing is RED for that only",
-                    len(row["red"]) == 1 and row["red"][0].startswith("lighthouse:")))
+                    len(row["red"]) == 1 and row["red"][0].startswith("lighthouse:")
+                    and not row["red"][0].startswith("lighthouse: lighthouse:")))
+        # W1 G1: good files left by an earlier run, and a run that writes nothing, must still read RED.
+        for i in range(3):
+            stale = tmp / "w3" / "lighthouse" / "a" / f"home-{i + 1}.json"
+            stale.parent.mkdir(parents=True, exist_ok=True)
+            # final URL on the requested host, so only staleness (not G2's redirect check) can turn it red
+            stale.write_text(json.dumps(lhr(final="https://a/")), encoding="utf-8")
+        m.run = lambda cmd, timeout: 1
+        row = m.measure_page({"id": "a", "url": "https://a/"}, "/", tmp / "w3", 3)
+        out.append(("stale Lighthouse files from an earlier run read RED", "red" in row["lighthouse"]))
         out.append(("visual and lead time read not measured, never a number",
                     row["visual_difference"].startswith("not measured") and row["lead_time"].startswith("not measured")))
     finally:
@@ -186,6 +212,11 @@ MUTANTS = [
     ("empty sites accepted", 'if not sites:\n        raise SystemExit', 'if sites is None:\n        raise SystemExit'),
     ("http accepted", 'str(s.get("url", "")).startswith("https://")', 'True'),
     ("red does not fail the run", 'return 1 if red else 0', 'return 0'),
+    ("stale output file kept (W1 G1)", "        out.unlink(missing_ok=True)", "        pass"),
+    ("redirect to another host ignored (W1 G2)", "    if off:\n", "    if False:\n"),
+    ("pages as a string accepted (W1 G3)", 'pages_ok = isinstance(pages, list) and bool(pages) and',
+     'pages_ok = bool(pages) and'),
+    ("page without a leading slash accepted (W1 G3)", 'isinstance(x, str) and x.startswith("/")', 'isinstance(x, str)'),
 ]
 
 
