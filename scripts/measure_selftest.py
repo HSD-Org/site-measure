@@ -128,6 +128,14 @@ def cases(m) -> list[tuple[str, bool]]:
     home = [m.read_lhr(write(f"rh{i}.json", lhr(final="https://a.example/x"))) for i in range(3)]
     s = m.summarise_lighthouse(home, 3, "https://a.example/x/")
     out.append(("same host, other path is not red", "red" not in s and s.get("final_url") == "https://a.example/x"))
+    # W1 H1: neither finalDisplayedUrl nor finalUrl is RED, not a pass.
+    nofinal = []
+    for i in range(3):
+        doc = lhr()
+        del doc["finalDisplayedUrl"]
+        nofinal.append(m.read_lhr(write(f"nf{i}.json", doc)))
+    s = m.summarise_lighthouse(nofinal, 3, "https://a.example/x/")
+    out.append(("a run with no final URL is RED", "red" in s and "no final URL" in s["red"]))
 
     # ---- sites.json absent inputs (rule 10): omitted, null, empty, malformed
     for label, obj in (("sites omitted", {}), ("sites null", {"sites": None}), ("sites empty", {"sites": []}),
@@ -217,6 +225,8 @@ MUTANTS = [
     ("pages as a string accepted (W1 G3)", 'pages_ok = isinstance(pages, list) and bool(pages) and',
      'pages_ok = bool(pages) and'),
     ("page without a leading slash accepted (W1 G3)", 'isinstance(x, str) and x.startswith("/")', 'isinstance(x, str)'),
+    ("a missing final URL accepted (W1 H1)", 'if want_host and any(not r.get("final_url") for r in ok):',
+     "if False:"),
 ]
 
 

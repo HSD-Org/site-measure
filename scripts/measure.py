@@ -111,6 +111,9 @@ def summarise_lighthouse(runs: list[dict | None], wanted: int, requested: str = 
         return {"red": f"{wanted - len(ok)} of {wanted} runs gave no complete result"}
     # W1 G2: a run that landed on another host scored that host, not the page asked for.
     want_host = urlparse(requested).hostname if requested else None
+    # W1 H1: a run that recorded no final URL cannot show where it landed, so it is not read as here.
+    if want_host and any(not r.get("final_url") for r in ok):
+        return {"red": "a run recorded no final URL, so where it landed is unknown"}
     off = sorted({r["final_url"] for r in ok if want_host and r.get("final_url")
                   and urlparse(r["final_url"]).hostname != want_host})
     if off:
