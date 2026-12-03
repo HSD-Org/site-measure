@@ -1,0 +1,144 @@
+# Daily public-page measurement of the SyncedOffice sites (SO-D553). Public URLs only; no secrets.
+#
+# Two jobs. `measure` reads pages and has contents: read only. `publish` is the only job
+# with contents: write, and it writes ONE branch, `results`, never main: main's ruleset
+# (pull requests only, no bypass actors, read 3 Dec) refuses any direct push, the token's
+# included. `publish` never runs for a pull request.
+#
+# ubuntu-24.04, not ubuntu-latest: latest is 26.04, which Playwright 1.59.1 refuses
+# ("Playwright does not support chromium on ubuntu26.04-x64", website PR 16, 1 Dec).
+name: measure
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      written: ${{ steps.measure.outputs.written }}
+      date: ${{ steps.measure.outputs.date }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22.20.0"
+
+      - name: Lock present (the first run on a branch without one writes it and stops)
+        run: |
+          if [ -f package-lock.json ]; then
+            echo "package-lock.json present"
+            exit 0
+          fi
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          echo "::error::no package-lock.json: one was generated from package.json and kept as the artifact 'package-lock'; commit it, then re-run"
+          echo "LOCK_WRITTEN=1" >> "$GITHUB_ENV"
+
+      - name: Keep the generated lock
+        if: env.LOCK_WRITTEN == '1'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: package-lock
+          path: package-lock.json
+          if-no-files-found: error
+
+      - name: Stop when the lock was only generated
+        if: env.LOCK_WRITTEN == '1'
+        run: exit 1
+
+      - name: Install (frozen) - Lighthouse and Playwright from the lock
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install lighthouse --version
+          npx --no-install playwright --version
+          npx --no-install playwright install --with-deps chromium
+
+      - name: Install the gate's own lock (axe-core), when the gate is here
+        run: |
+          if [ -f gate/package-lock.json ]; then
+            npm ci --prefix gate --ignore-scripts --no-audit --no-fund
+          else
+            echo "gate/ is not in this repository yet: the gate rows read not measured"
+          fi
+
+      - name: Measure every page in sites.json
+        id: measure
+        run: |
+          date="$(date -u +%Y-%m-%d)"
+          rc=0
+          python3 scripts/measure.py --sites sites.json --out "out/${date}.json" --work work || rc=$?
+          if [ -f "out/${date}.json" ]; then echo "written=true" >> "$GITHUB_OUTPUT"; fi
+          echo "date=${date}" >> "$GITHUB_OUTPUT"
+          echo "rc=${rc}" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the reading, the gate reports and the screenshots
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: measure-${{ steps.measure.outputs.date }}
+          path: |
+            out/
+            work/
+          if-no-files-found: warn
+
+      - name: A red page, or no reading at all, makes this run red
+        if: always()
+        run: |
+          if [ "${{ steps.measure.outputs.written }}" != "true" ]; then
+            echo "::error::no reading was written"
+            exit 1
+          fi
+          if [ "${{ steps.measure.outputs.rc }}" != "0" ]; then
+            echo "::error::at least one page could not be read (see the RED lines above)"
+            exit 1
+          fi
+
+  publish:
+    needs: measure
+    if: always() && github.event_name != 'pull_request' && needs.measure.outputs.written == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: results-branch
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: measure-${{ needs.measure.outputs.date }}
+          path: artifact
+
+      - name: Write the reading to the results branch (never main)
+        env:
+          DATE: ${{ needs.measure.outputs.date }}
+          RUN: ${{ github.run_id }}
+        run: |
+          test -f "artifact/out/${DATE}.json"
+          if git ls-remote --exit-code origin refs/heads/results >/dev/null; then
+            git fetch --depth 1 origin results
+            git switch -c results FETCH_HEAD
+          else
+            git switch --orphan results
+          fi
+          mkdir -p results
+          cp "artifact/out/${DATE}.json" "results/${DATE}.json"
+          git add "results/${DATE}.json"
+          git -c user.name="site-measure" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "results: ${DATE} (run ${RUN})"
+          git push origin HEAD:refs/heads/results
+          git ls-remote origin refs/heads/results

@@ -1,0 +1,13 @@
+{
+  "name": "site-measure",
+  "private": true,
+  "description": "Daily public-page measurement of the SyncedOffice sites (SO-D553)",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "devDependencies": {
+    "lighthouse": "13.6.0",
+    "playwright": "1.59.1"
+  }
+}
