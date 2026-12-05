@@ -25,6 +25,11 @@ shadow for their first two weeks (SO-D398): recorded, not enforced.
 it never runs for a pull request, and it pushes only `refs/heads/results`. Main's ruleset (pull requests
 only, no bypass actors) refuses any direct push, the job token's included.
 
+The `results` branch has its own ruleset (5 Dec, chat order fix-1204): no deletion and no force push, no
+bypass. It does not restrict ordinary updates, because GitHub refused the measure job's identity as a bypass
+actor, and an update rule without one would also refuse the job. So an org member with write access can still
+add a commit there.
+
 ## Checks
 
     python3 scripts/measure_selftest.py            # the cases
