@@ -73,6 +73,13 @@ jobs:
             echo "gate/ is not in this repository yet: the gate rows read not measured"
           fi
 
+      - name: Gate files equal their sums, and the gate's own self-test passes (each check both ways)
+        run: |
+          if [ -f gate/SHA256SUMS.txt ]; then
+            (cd gate && sha256sum -c --strict --quiet SHA256SUMS.txt)
+            node gate/gate/selftest.cjs
+          fi
+
       - name: Measure every page in sites.json
         id: measure
         run: |

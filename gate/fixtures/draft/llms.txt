@@ -1,0 +1,7 @@
+# Northfield Studio
+
+> A made-up agency used as a test page for the frontend gate.
+
+## Pages
+
+- [Home](https://example.test/): what the studio does
