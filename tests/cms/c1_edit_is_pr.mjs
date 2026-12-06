@@ -258,6 +258,8 @@ const page = await context.newPage();
 page.on("console", (m) => console_lines.push(`${m.type()}: ${m.text()}`));
 page.on("pageerror", (e) => console_lines.push(`pageerror: ${e.message}`));
 
+// "Search description" is widget: text, a textarea; its label also names a wrapper, so match the textbox role
+const descriptionField = () => page.getByRole("textbox", { name: /Search description/i }).first();
 let reached = "start";
 const shot = async (name) => page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true }).catch(() => {});
 const step = async (name, fn) => {
@@ -281,10 +283,10 @@ try {
   await step("entry opened", async () => {
     await page.getByText("Pages", { exact: true }).first().click();
     await page.getByText(/About \(\/about\/\)|^About$/).first().click({ timeout: 60000 });
-    await page.getByLabel(/Search description/i).first().waitFor({ timeout: 60000 });
+    await descriptionField().waitFor({ timeout: 60000 });
   });
   await step("field edited", async () => {
-    await page.getByLabel(/Search description/i).first().fill(NEW_DESCRIPTION);
+    await descriptionField().fill(NEW_DESCRIPTION);
   });
   await step("saved", async () => {
     const before = calls.length;
@@ -317,6 +319,7 @@ try {
   rc = 3;
   why = `stopped after step '${reached}': ${String(e?.message ?? e).split("\n")[0]}`;
   await shot("stopped");
+  fs.writeFileSync(path.join(OUT, "stopped.html"), await page.content().catch(() => ""));
 }
 fs.writeFileSync(path.join(OUT, "calls.json"), JSON.stringify({ reached, calls, unhandled, offHost: [...offHost], pulls,
   refs: Object.fromEntries(refs) }, null, 2));
