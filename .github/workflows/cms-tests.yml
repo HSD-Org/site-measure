@@ -1,0 +1,27 @@
+# CMS v0 acceptance tests owned by CI-gates (chat order fix-1205b, SO-D586).
+# C2's own self-test and mutation run, on recorded payloads: no network, no token. C2 itself reads the
+# private site repository's rules, so it runs on the CI-gates host (scripts/cms_c2_gate_before_live.py).
+name: cms-tests
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  c2-selftest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: C2's self-test passes, and each guard switched off turns a case red
+        run: |
+          python3 scripts/cms_c2_selftest.py
+          python3 scripts/cms_c2_selftest.py --mutate
