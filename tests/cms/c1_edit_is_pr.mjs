@@ -46,6 +46,10 @@ const NEW_DESCRIPTION = "C1 planted edit: this description was changed by the CM
 // workflow passes another value once, and C1 must then FAIL, which shows the content check can fail.
 const ei = argv.indexOf("--expect");
 const EXPECT = ei >= 0 ? argv[ei + 1] ?? "" : NEW_DESCRIPTION;
+// --forget NAME: the stub answers mutation NAME as one it does not know. The workflow forgets createRef once,
+// and C1 must then be NOT-RUN (rc 3), which shows the unknown-mutation grading can fire (W1 M2).
+const fi = argv.indexOf("--forget");
+const FORGET = fi >= 0 ? argv[fi + 1] ?? "" : "";
 const EDITED_PATH = "site/content/about.json";
 
 // ---- the repository the stub serves
@@ -105,6 +109,7 @@ function aliased(query) {
 
 function graphql(query, vars) {
   const q = query.replace(/\s+/g, " ");
+  if (FORGET && /mutation/.test(q) && q.includes(`${FORGET}(`)) return { op: `UNKNOWN mutation ${FORGET}`, data: {} };
   if (q.includes("createCommitOnBranch(")) {
     const input = vars?.input ?? {};
     const branch = branchOf(input.branch?.branchName);

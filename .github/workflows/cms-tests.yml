@@ -88,6 +88,18 @@ jobs:
             --expect "C1 text that was never typed" || rc=$?
           if [ "$rc" != 12 ]; then echo "::error::C1 expecting other text gave rc $rc, want 12 (FAIL: the pull request lacks the edit)"; exit 1; fi
 
+      - name: C1 with createRef unknown to the stub must be NOT-RUN (unknown mutations are never graded)
+        if: always()
+        run: |
+          rc=0
+          node tests/cms/c1_edit_is_pr.mjs --site cms-real --content tests/cms/fixtures/content --out c1-out/forget \
+            --forget createRef > forget.txt || rc=$?
+          cat forget.txt
+          if [ "$rc" != 3 ]; then echo "::error::C1 forgetting createRef gave rc $rc, want 3 (NOT-RUN)"; exit 1; fi
+          # rc 3 is also a stop in setup, so the reason must be the unknown mutation itself
+          grep -qF 'but 1 unknown mutation(s) [UNKNOWN mutation createRef]' forget.txt \
+            || { echo "::error::rc 3, but not for the unknown mutation"; exit 1; }
+
       - name: Keep the screenshots and the recorded calls
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
