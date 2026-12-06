@@ -177,8 +177,9 @@ def cases(m) -> list[tuple[str, bool]]:
 
     # ---- measure_page() end to end, tools stubbed: the gate absent reads NOT MEASURED (not red,
     # not passed); Lighthouse producing nothing reads RED, so the page is red for that reason only.
-    real_gate, real_run = m.GATE, m.run
+    real_gate, real_run, real_status = m.GATE, m.run, m.page_status
     try:
+        m.page_status = lambda url: 200  # a page that answers: only the rule under test can turn it red
         m.GATE = tmp / "no-gate" / "frontend_gate.cjs"
         m.run = lambda cmd, timeout: 0
         row = m.measure_page({"id": "a", "url": "https://a/"}, "/", tmp / "w2", 3)
@@ -199,7 +200,7 @@ def cases(m) -> list[tuple[str, bool]]:
         out.append(("visual and lead time read not measured, never a number",
                     row["visual_difference"].startswith("not measured") and row["lead_time"].startswith("not measured")))
     finally:
-        m.GATE, m.run = real_gate, real_run
+        m.GATE, m.run, m.page_status = real_gate, real_run, real_status
 
     # ---- fix-1205b: a missing page fails the run. A real local server answers 200 on / and 404 on
     # /gone/; the Lighthouse stub writes a COMPLETE, good result for whatever URL it is given, so
@@ -209,7 +210,11 @@ def cases(m) -> list[tuple[str, bool]]:
 
     class Pages(http.server.BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802
-            code = 200 if self.path == "/" else 404
+            # like the real sites (measured 6 Dec): any agent but site-measure's gets 403
+            if not self.headers.get("User-Agent", "").startswith("site-measure/"):
+                code = 403
+            else:
+                code = 200 if self.path == "/" else 404
             self.send_response(code)
             self.send_header("Content-Type", "text/html")
             self.end_headers()
@@ -246,6 +251,10 @@ def cases(m) -> list[tuple[str, bool]]:
             m.measure_page = real_mp
         doc = json.loads((tmp / "o404.json").read_text(encoding="utf-8"))
         out.append(("a missing page makes the run exit 1", rc == 1 and doc["red_pages"] == 1))
+        out.append(("the status read sends the named agent and reads 404", m.page_status(base + "gone/") == 404))
+        out.append(("a page that never answers is RED", "red" in m.summarise_status(m.page_status("http://127.0.0.1:9/"))))
+        out.append(("a 301 left unfollowed is RED, 204 is a page",
+                    "red" in m.summarise_status(301) and "red" not in m.summarise_status(204)))
     finally:
         m.GATE, m.run = real_gate, real_run
         srv.shutdown()
@@ -253,6 +262,10 @@ def cases(m) -> list[tuple[str, bool]]:
 
 
 MUTANTS = [
+    ("status not read into the reds", '("http", "gate", "lighthouse")', '("gate", "lighthouse")'),
+    ("any status accepted", "if isinstance(status, int) and 200 <= status < 300:", "if True:"),
+    ("no upper bound on the status", "200 <= status < 300", "200 <= status"),
+    ("named agent dropped", 'headers={"User-Agent": USER_AGENT}', "headers={}"),
     ("gate rc 1 not red", 'if rc == 1:\n        return {"red"', 'if False:\n        return {"red"'),
     ("gate missing report not red", "except (OSError, ValueError, KeyError, TypeError)",
      "except (ValueError, KeyError, TypeError)"),

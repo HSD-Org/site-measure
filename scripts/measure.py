@@ -22,6 +22,8 @@ import os
 import statistics
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -137,6 +139,31 @@ def summarise_lighthouse(runs: list[dict | None], wanted: int, requested: str = 
     }
 
 
+# A named agent: measured 6 Dec on the nine pages in sites.json, Python's default agent gets 403 on
+# every one and this name gets 200 (404 on a page that does not exist).
+USER_AGENT = "site-measure/1 (+https://github.com/HSD-Org/site-measure)"
+
+
+def page_status(url: str) -> int | str:
+    """The HTTP status the page answers with, after redirects; the error's name if it never answers."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 (https pages from sites.json)
+            return int(r.status)
+    except urllib.error.HTTPError as e:
+        return int(e.code)
+    except (OSError, ValueError) as e:
+        return type(e).__name__
+
+
+def summarise_status(status: int | str) -> dict:
+    # fix-1205b: a missing page fails the run. Only a 2xx answer is a page; anything else, and no
+    # answer at all, is RED, whatever Lighthouse and the gate make of it.
+    if isinstance(status, int) and 200 <= status < 300:
+        return {"status": status}
+    return {"red": f"page answers {status}"}
+
+
 def run(cmd: list[str], timeout: int) -> int:
     try:
         return subprocess.run(cmd, timeout=timeout, check=False).returncode
@@ -149,6 +176,7 @@ def measure_page(site: dict, path: str, work: Path, runs: int) -> dict:
     url = page_url(site["url"], path)
     surface = "marketing" if path == "/" else "article"
     row = {"site": site["id"], "path": path, "url": url, "surface": surface}
+    row["http"] = summarise_status(page_status(url))
     if GATE.is_file():
         gdir = work / "gate" / site["id"] / slug(path)
         gdir.mkdir(parents=True, exist_ok=True)
@@ -169,7 +197,7 @@ def measure_page(site: dict, path: str, work: Path, runs: int) -> dict:
     row["lighthouse"] = summarise_lighthouse(lhrs, runs, url)
     row["visual_difference"] = NOT_VISUAL
     row["lead_time"] = NOT_LEAD
-    reds = [f"{k}: {row[k]['red']}" for k in ("gate", "lighthouse") if "red" in row[k]]
+    reds = [f"{k}: {row[k]['red']}" for k in ("http", "gate", "lighthouse") if "red" in row[k]]
     row["red"] = reds
     return row
 

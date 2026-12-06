@@ -80,6 +80,11 @@ jobs:
             node gate/gate/selftest.cjs
           fi
 
+      - name: The measurer's own self-test passes, and each guard switched off turns a case red
+        run: |
+          python3 scripts/measure_selftest.py
+          python3 scripts/measure_selftest.py --mutate
+
       - name: Measure every page in sites.json
         id: measure
         run: |
