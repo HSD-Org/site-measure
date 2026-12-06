@@ -200,6 +200,55 @@ def cases(m) -> list[tuple[str, bool]]:
                     row["visual_difference"].startswith("not measured") and row["lead_time"].startswith("not measured")))
     finally:
         m.GATE, m.run = real_gate, real_run
+
+    # ---- fix-1205b: a missing page fails the run. A real local server answers 200 on / and 404 on
+    # /gone/; the Lighthouse stub writes a COMPLETE, good result for whatever URL it is given, so
+    # only the page's own HTTP status can turn the 404 page red (the 200 page is the control).
+    import http.server
+    import threading
+
+    class Pages(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            code = 200 if self.path == "/" else 404
+            self.send_response(code)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(b"<html><body>ok</body></html>" if code == 200 else b"not found")
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), Pages)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}/"
+
+    def good_lighthouse(cmd, timeout):
+        target = next((c.split("=", 1)[1] for c in cmd if c.startswith("--output-path=")), None)
+        if target:  # the Lighthouse call: write a complete result that landed on the URL asked for
+            Path(target).write_text(json.dumps(lhr(final=cmd[3])), encoding="utf-8")
+        return 0
+
+    real_gate, real_run = m.GATE, m.run
+    try:
+        m.GATE = tmp / "no-gate" / "frontend_gate.cjs"
+        m.run = good_lighthouse
+        ok_row = m.measure_page({"id": "l", "url": base}, "/", tmp / "w4", 3)
+        out.append(("a page answering 200 with good results is not red (control)", ok_row["red"] == []))
+        gone = m.measure_page({"id": "l", "url": base}, "/gone/", tmp / "w5", 3)
+        out.append(("a page answering 404 is RED and says so",
+                    any("404" in r for r in gone["red"])))
+        sites = write("s404.json", {"sites": [{"id": "l", "url": "https://unused.example/", "pages": ["/", "/gone/"]}]})
+        real_mp = m.measure_page
+        try:
+            m.measure_page = lambda site, path, work, runs: real_mp({"id": "l", "url": base}, path, work, runs)
+            rc = m.main(["--sites", str(sites), "--out", str(tmp / "o404.json"), "--work", str(tmp / "w6")])
+        finally:
+            m.measure_page = real_mp
+        doc = json.loads((tmp / "o404.json").read_text(encoding="utf-8"))
+        out.append(("a missing page makes the run exit 1", rc == 1 and doc["red_pages"] == 1))
+    finally:
+        m.GATE, m.run = real_gate, real_run
+        srv.shutdown()
     return out
 
 
