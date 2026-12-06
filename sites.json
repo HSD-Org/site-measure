@@ -1,0 +1,8 @@
+{
+  "_about": "Public pages only, for the site-measure repository (SO-D553). Owner: Lane W. No Access previews, no secrets. luziome.com and pawfectyums.com are added when each zone is active and the site is public.",
+  "sites": [
+    { "id": "syncedoffice", "url": "https://syncedoffice.com/", "pages": ["/"] },
+    { "id": "headstartdigital", "url": "https://headstartdigital.com/", "pages": ["/", "/about/", "/contact/", "/small-business-seo/", "/our-work/"] },
+    { "id": "mindfulneurobics", "url": "https://mindfulneurobics.com/", "pages": ["/", "/library/", "/starter-guide/"] }
+  ]
+}

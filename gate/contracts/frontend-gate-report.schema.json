@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syncedoffice.example/contracts/frontend-gate-report-1.json",
+  "title": "SyncedOffice frontend gate report, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "generated_utc", "base_url", "surface", "viewports", "pages", "site", "skipped_checks", "findings", "passed"],
+  "properties": {
+    "schema": { "const": "so-frontend-gate/1" },
+    "generated_utc": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}" },
+    "base_url": { "type": "string", "pattern": "^https?://" },
+    "surface": { "enum": ["marketing", "article", "app"] },
+    "viewports": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer", "minimum": 320, "maximum": 3840 } },
+    "pages": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["path", "viewport", "status"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^/" },
+          "viewport": { "type": "integer", "minimum": 320 },
+          "status": { "type": "integer", "minimum": 0, "maximum": 599 },
+          "metrics": { "type": "object" },
+          "axe": { "type": "array", "items": { "type": "object", "required": ["id", "impact", "nodes"] } },
+          "screenshot": { "type": "string" }
+        }
+      }
+    },
+    "site": { "type": "object", "additionalProperties": false, "properties": { "llms_txt": { "type": "boolean" },
+      "icons": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["url", "ok", "detail"], "properties": { "url": { "type": "string" }, "ok": { "type": "boolean" }, "detail": { "type": "string" } } } },
+      "unknown_address_status": { "type": "integer", "minimum": 0, "maximum": 599 } } },
+    "skipped_checks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/check" } },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "path", "viewport", "detail"],
+        "properties": {
+          "id": { "$ref": "#/$defs/check" },
+          "path": { "type": "string", "pattern": "^/" },
+          "viewport": { "type": "integer", "minimum": 0 },
+          "detail": { "type": "string", "minLength": 3 }
+        }
+      }
+    },
+    "passed": { "type": "boolean" }
+  },
+  "$defs": {
+    "check": { "enum": ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "M1", "M2", "M3", "M4", "S1", "S2", "S3", "S4", "S5"] }
+  },
+  "if": { "properties": { "passed": { "const": true } }, "required": ["passed"] },
+  "then": { "properties": { "findings": { "maxItems": 0 }, "skipped_checks": { "maxItems": 0 } } },
+  "else": { "anyOf": [ { "properties": { "findings": { "minItems": 1 } } }, { "properties": { "skipped_checks": { "minItems": 1 } } } ] }
+}

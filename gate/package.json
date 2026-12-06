@@ -1,0 +1,13 @@
+{
+  "name": "so-frontend-gate",
+  "version": "1.2.0",
+  "description": "SyncedOffice frontend gate and preflight",
+  "scripts": {
+    "selftest": "node gate/selftest.cjs && python3 preflight/frontend_preflight.py --selftest && python3 tools/check_report.py --selftest"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "axe-core": "^4.14.1"
+  },
+  "private": true
+}

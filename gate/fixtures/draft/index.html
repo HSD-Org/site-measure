@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northfield Studio: marketing that pays for itself</title>
+<meta name="description" content="Northfield Studio is a fictional agency used as a test page. It plans, builds and measures marketing for small firms.">
+<link rel="canonical" href="https://example.test/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Northfield Studio","url":"https://example.test/"}</script>
+<link rel="stylesheet" href="/tokens.css">
+<style>
+*{box-sizing:border-box}
+html{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+body{margin:0;line-height:1.55}
+a{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px}
+.brand{font-weight:700;font-size:1.15rem;color:var(--ink);text-decoration:none}
+nav ul{display:flex;flex-wrap:wrap;gap:18px;list-style:none;margin:0;padding:0}
+nav a{color:var(--ink);text-decoration:none;font-weight:500}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+.hero{padding:56px 0 40px;text-align:center}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0 0 14px}
+.hero p{max-width:640px;margin:0 auto 22px;font-size:1.1rem}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.art{display:block;margin:28px auto 0;max-width:100%;height:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:40px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{margin:0 0 8px}
+.band{background:var(--band);padding:40px 0;text-align:center}
+footer{background:var(--foot);color:var(--foot-ink);padding:28px 0}
+footer a{color:var(--foot-ink)}
+.c1{fill:var(--chart-1)}
+.c2{fill:var(--chart-2)}
+.c3{fill:var(--chart-3)}
+.c4{fill:var(--chart-4)}
+@media (max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar wrap">
+    <a class="brand" href="/">Northfield Studio</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/services">DRAFT: The learning library</a></li>
+        <li><a href="/work">Work</a></li>
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="hero wrap">
+    <h1>DRAFT: Marketing that pays for itself</h1>
+    <p>We plan, build and measure campaigns for small firms, and we report every month in plain numbers you can check.</p>
+    <a class="btn" href="/contact">Book a call</a>
+    <svg class="art" role="img" aria-label="Bar chart rising from left to right" width="320" height="160" viewBox="0 0 320 160"><rect x="20" y="100" width="50" height="50" class="c1"/><rect x="95" y="75" width="50" height="75" class="c2"/><rect x="170" y="45" width="50" height="105" class="c3"/><rect x="245" y="15" width="50" height="135" class="c4"/></svg>
+  </section>
+  <section class="wrap" aria-labelledby="what">
+    <h2 id="what">What we do</h2>
+    <p>[DRAFT] Three services, each with a clear scope and a monthly report.</p>
+    <div class="grid">
+      <div class="card"><h3>Search</h3><p>Pages that answer what your customers ask, built to load fast and read well.</p></div>
+      <div class="card"><h3>Ads</h3><p>Small tests first, then budget moves to the adverts that bring enquiries.</p></div>
+      <div class="card"><h3>Reporting</h3><p>One page a month: visits, enquiries, cost per enquiry, and what changes next.</p></div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <h2>See the plan before you pay</h2>
+      <p>The first call is free and ends with a written plan you can keep.</p>
+      <a class="btn" href="/contact">Get the plan</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap"><p>Northfield Studio is a made-up company for testing. <a href="/privacy">Privacy</a></p></div>
+</footer>
+</body>
+</html>
