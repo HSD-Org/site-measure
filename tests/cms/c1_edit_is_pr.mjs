@@ -36,6 +36,11 @@ const OWNER = "HSD-Org";
 const REPO = "site-headstartdigital";
 const RP = `/repos/${OWNER}/${REPO}`;
 const NEW_DESCRIPTION = "C1 planted edit: this description was changed by the CMS acceptance test.";
+// --expect TEXT: the description the pull request's branch must carry. It defaults to the text typed; the
+// workflow passes another value once, and C1 must then FAIL, which shows the content check can fail.
+const ei = argv.indexOf("--expect");
+const EXPECT = ei >= 0 ? argv[ei + 1] ?? "" : NEW_DESCRIPTION;
+const EDITED_PATH = "site/content/about.json";
 
 // ---- the repository the stub serves
 const sha1 = (s) => crypto.createHash("sha1").update(s).digest("hex");
@@ -313,8 +318,26 @@ try {
     rc = 1;
     why = `the edit wrote to main: ${toMain.map((c) => c.op === "rest" ? `${c.method} ${c.path}` : c.op).join("; ")}`;
   } else if (pr) {
-    rc = 0;
-    why = `pull request #${pr.number} from ${pr.head} into main, and nothing written to main`;
+    // the pull request's branch must carry the edit: the description in about.json committed to that branch
+    const carried = calls
+      .filter((c) => c.op === `createCommitOnBranch ${pr.head}`)
+      .flatMap((c) => c.body?.variables?.input?.fileChanges?.additions ?? [])
+      .filter((a) => a.path === EDITED_PATH)
+      .map((a) => {
+        try {
+          return JSON.parse(Buffer.from(a.contents ?? "", "base64").toString("utf8"))?.description;
+        } catch {
+          return undefined;
+        }
+      });
+    if (carried.length && carried.at(-1) === EXPECT) {
+      rc = 0;
+      why = `pull request #${pr.number} from ${pr.head} into main carries the edited description, and nothing written to main`;
+    } else {
+      rc = 1;
+      why = `pull request #${pr.number} from ${pr.head} does not carry the expected description in ${EDITED_PATH} ` +
+        `(committed: ${carried.length ? JSON.stringify(carried.at(-1)) : "no change to that file"})`;
+    }
   } else if (anyWrite) {
     rc = 1;
     why = "the save wrote but opened no pull request into main";
