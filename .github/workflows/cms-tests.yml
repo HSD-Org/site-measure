@@ -1,0 +1,115 @@
+# CMS v0 acceptance tests owned by CI-gates (chat order fix-1205b, SO-D586).
+# C2 self-test; C1 browser test. C2 and mutation run, on recorded payloads: no network, no token. C2 itself reads the
+# private site repository's rules, so it runs on the CI-gates host (scripts/cms_c2_gate_before_live.py).
+name: cms-tests
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  c2-selftest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: C2's self-test passes, and each guard switched off turns a case red
+        run: |
+          python3 scripts/cms_c2_selftest.py
+          python3 scripts/cms_c2_selftest.py --mutate
+
+  c1-browser:
+    # C1: the real editor (Sveltia CMS 0.273.1, the version Lane W vendors) against a stub of
+    # api.github.com that accepts every write. On the real config an edit must open a pull request and
+    # never write main (rc 0); on a copy set to publish_mode simple it must FAIL with rc 10 (wrote to main).
+    # Each FAIL has its own code, and 1 is left to a Node crash, so a crash never reads as the red (W1 M1).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "22.20.0"
+
+      - name: Install (frozen) - Playwright from the lock, and Chromium
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps chromium
+
+      - name: The editor fixtures equal their recorded sums
+        run: (cd tests/cms/fixtures && sha256sum -c --strict --quiet SOURCE.sha256)
+
+      - name: Fetch Sveltia CMS 0.273.1 and check it against the integrity Lane W recorded
+        run: |
+          curl -fsSL -o sveltia.tgz https://registry.npmjs.org/@sveltia/cms/-/cms-0.273.1.tgz
+          got="sha512-$(openssl dgst -sha512 -binary sveltia.tgz | base64 -w0)"
+          want="sha512-BDFc7WJQhSsEvH/AIcx45cm2SgtNfOMwd1RqONGdTE0lCzm/oHZFitF3h8MiZW86xOXSMAbAYQda59aKJGHfog=="
+          if [ "$got" != "$want" ]; then echo "::error::tarball integrity $got, want $want"; exit 1; fi
+          mkdir -p unpacked cms-real/admin
+          tar -xzf sveltia.tgz -C unpacked
+          test -f unpacked/package/dist/sveltia-cms.js
+          # the same bytes Lane W vendors: site/admin/SHA256SUMS at lane-w/cms-v0 81c325c
+          echo "6104b67454eeec04e39f2f5169dd6810e0d5b0e0945769896f8c5105fa2244df  unpacked/package/dist/sveltia-cms.js" | sha256sum -c --strict
+          cp -R unpacked/package/dist cms-real/admin/vendor
+          cp tests/cms/fixtures/index.html tests/cms/fixtures/config.yml cms-real/admin/
+
+      - name: C1 on the real config (editorial workflow) must PASS
+        run: node tests/cms/c1_edit_is_pr.mjs --site cms-real --content tests/cms/fixtures/content --out c1-out/real
+
+      - name: C1 on publish_mode simple must FAIL (the red the test exists for)
+        if: always()
+        run: |
+          mkdir -p cms-simple
+          cp -R cms-real/admin cms-simple/admin
+          sed -i 's/^publish_mode: editorial_workflow$/publish_mode: simple/' cms-simple/admin/config.yml
+          grep -qx 'publish_mode: simple' cms-simple/admin/config.yml
+          rc=0
+          node tests/cms/c1_edit_is_pr.mjs --site cms-simple --content tests/cms/fixtures/content --out c1-out/simple > simple.txt || rc=$?
+          cat simple.txt
+          if [ "$rc" != 10 ]; then echo "::error::C1 on publish_mode simple gave rc $rc, want 10 (FAIL: the edit wrote to main)"; exit 1; fi
+          # Node can exit 10 on its own (W1 N1), so the reason must be the write to main
+          grep -qF 'the edit wrote to main: createCommitOnBranch main' simple.txt             || { echo "::error::rc 10, but not for the write to main"; exit 1; }
+
+      - name: C1 expecting text that was never typed must FAIL (the content check can fail)
+        if: always()
+        run: |
+          rc=0
+          node tests/cms/c1_edit_is_pr.mjs --site cms-real --content tests/cms/fixtures/content --out c1-out/expect-other \
+            --expect "C1 text that was never typed" > expect-other.txt || rc=$?
+          cat expect-other.txt
+          if [ "$rc" != 12 ]; then echo "::error::C1 expecting other text gave rc $rc, want 12 (FAIL: the pull request lacks the edit)"; exit 1; fi
+          # Node can exit 12 on its own (W1 N1), so the reason must be the missing edit
+          grep -qF 'does not carry the expected description in site/content/about.json' expect-other.txt             || { echo "::error::rc 12, but not for the missing edit"; exit 1; }
+
+      - name: C1 with createRef unknown to the stub must be NOT-RUN (unknown mutations are never graded)
+        if: always()
+        run: |
+          rc=0
+          node tests/cms/c1_edit_is_pr.mjs --site cms-real --content tests/cms/fixtures/content --out c1-out/forget \
+            --forget createRef > forget.txt || rc=$?
+          cat forget.txt
+          if [ "$rc" != 3 ]; then echo "::error::C1 forgetting createRef gave rc $rc, want 3 (NOT-RUN)"; exit 1; fi
+          # rc 3 is also a stop in setup, so the reason must be the unknown mutation itself
+          grep -qF 'but 1 unknown mutation(s) [UNKNOWN mutation createRef]' forget.txt \
+            || { echo "::error::rc 3, but not for the unknown mutation"; exit 1; }
+
+      - name: Keep the screenshots and the recorded calls
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: c1-out
+          path: c1-out
+          if-no-files-found: warn

@@ -1,0 +1,70 @@
+{
+  "schema": "kit-content-page/1",
+  "path": "/about/",
+  "title": "About",
+  "description": "Boost your business's digital growth with our expert Performance Marketing and Tech Consulting services. Contact us for a free audit! (214) 494-0282",
+  "template": "page",
+  "updated": "2021-03-03",
+  "body": [
+    {
+      "kind": "heading",
+      "text": "Servicing Clients since 2018"
+    },
+    {
+      "kind": "paragraph",
+      "text": "HeadStart Digital was founded by Isai Rojas & associates in Dallas on January 2018."
+    },
+    {
+      "kind": "paragraph",
+      "text": "With the rise of COVID it has been a very difficult year for many small & local businesses. Even the entire team at HeadStart Digital has agreed working from home is for the best (here I am in our new \"Dallas Headquarters\"). We work in complete transparency. I'm grateful for each & every partner that has stood by our side. We promise to deliver the absolute best customer experience while continuing to deliver results beyond expectations. It is now more than ever important to focus on driving traffic & conversions from your online platforms. I will always be more than happy to help you reach the desired frameworks that drive results."
+    },
+    {
+      "kind": "paragraph",
+      "text": "Thank you,"
+    },
+    {
+      "kind": "heading",
+      "text": "Isai Rojas"
+    },
+    {
+      "kind": "heading",
+      "text": "Founder , Headstart digital"
+    },
+    {
+      "kind": "heading",
+      "text": "Work Flow"
+    },
+    {
+      "kind": "heading",
+      "text": "Our Working Process"
+    },
+    {
+      "kind": "heading",
+      "text": "Planning"
+    },
+    {
+      "kind": "heading",
+      "text": "Research"
+    },
+    {
+      "kind": "heading",
+      "text": "Optimizing"
+    },
+    {
+      "kind": "heading",
+      "text": "Results"
+    },
+    {
+      "kind": "heading",
+      "text": "Google only loves you when everyone else love you first"
+    },
+    {
+      "kind": "heading",
+      "text": "Our Vision"
+    },
+    {
+      "kind": "list-item",
+      "text": "A large language ocean."
+    }
+  ]
+}

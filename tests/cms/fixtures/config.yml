@@ -1,0 +1,47 @@
+# CMS v0 for headstartdigital.com (SO-D530, SO-D574). Edits become pull requests.
+# Nothing here publishes: a person merges after gate v1.2 passes (N3, no editor bypass).
+backend:
+  name: github
+  repo: HSD-Org/site-headstartdigital
+  branch: main
+publish_mode: editorial_workflow
+media_folder: site/media
+public_folder: /media
+site_url: https://headstartdigital.com
+display_url: https://headstartdigital.com
+logo_url: ""
+disable_telemetry: true
+collections:
+  - name: pages
+    label: Pages
+    label_singular: Page
+    folder: site/content
+    extension: json
+    format: json
+    create: false
+    delete: false
+    identifier_field: title
+    summary: "{{title}} ({{path}})"
+    filter: { field: schema, value: kit-content-page/1 }
+    fields:
+      - { name: schema, label: Schema, widget: hidden, default: kit-content-page/1 }
+      - { name: path, label: Address, widget: string, pattern: ["^/([a-z0-9-]+(/[a-z0-9-]+)*/)?$", "Lower case words with dashes, between slashes"] }
+      - { name: title, label: Title, widget: string, pattern: [".{1,70}", "1 to 70 characters"] }
+      - { name: description, label: Search description, widget: text, pattern: [".{1,200}", "1 to 200 characters"] }
+      - { name: template, label: Template, widget: select, options: [home, page, contact] }
+      - { name: updated, label: Updated (YYYY-MM-DD), widget: string, pattern: ["^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "A date like 2026-12-07"] }
+      - name: body
+        label: Body
+        widget: list
+        min: 1
+        fields:
+          - { name: kind, label: Kind, widget: select, options: [heading, paragraph, list-item] }
+          - { name: text, label: Text, widget: text }
+      - name: measurements
+        label: Measurements
+        widget: list
+        required: false
+        fields:
+          - { name: label, label: Label, widget: string }
+          - { name: value, label: Value, widget: string }
+          - { name: source, label: Source, widget: string }

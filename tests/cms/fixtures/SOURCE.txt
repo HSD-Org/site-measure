@@ -1,0 +1,1 @@
+Copied byte for byte from HSD-Org/site-headstartdigital branch lane-w/cms-v0 at 81c325c26b0841290b445c51acae68edc583e756 (site/admin/index.html, site/admin/config.yml, site/content/*.json). Sums in SOURCE.sha256.
