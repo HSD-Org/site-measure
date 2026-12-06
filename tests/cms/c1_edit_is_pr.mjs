@@ -9,9 +9,15 @@
 //   node tests/cms/c1_edit_is_pr.mjs --site DIR --content DIR --out DIR
 //     DIR/admin holds index.html, config.yml and vendor/ (the editor); --content holds site/content/*.json
 //
-// Exit 0 PASS (a pull request with base main from another branch, and no write to main),
-//      1 FAIL (a write to main, or a save that opened no pull request),
-//      3 NOT-RUN (the editor never reached a save: the step it stopped at is named; never a pass).
+// Exit 0  PASS: a pull request into main from another branch carries the edit; nothing written to main;
+//          every call answered.
+//      10 FAIL: the edit wrote to main.
+//      11 FAIL: the save wrote, but opened no pull request into main.
+//      12 FAIL: the pull request's branch does not carry the edited text.
+//       3 NOT-RUN: the editor never reached a save (the step is named), a call went unanswered, or the
+//          editor sent a mutation the stub does not know. Never a pass.
+// Exit 1 is left to Node itself (an uncaught exception), so a crash can never read as a FAIL verdict
+// (W1 M1, 6 Dec).
 import { chromium } from "playwright";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -117,7 +123,7 @@ function graphql(query, vars) {
     refs.set(name, vars?.input?.oid ?? refs.get("main"));
     return { op: `createRef ${name}`, data: { createRef: { ref: { name: `refs/heads/${name}` } } } };
   }
-  if (/mutation/.test(q)) return { op: "other mutation", data: {} };
+  if (/mutation/.test(q)) return { op: `UNKNOWN mutation ${(q.match(/\{\s*(\w+)\(/) ?? [])[1] ?? "?"}`, data: {} };
   if (q.includes("fork: repository(") && q.includes("base: repository(")) {
     // the editorial save resolves where to branch from: the "fork" is this repository when no fork is used
     const b = branchOf(vars?.branch ?? "main");
@@ -314,8 +320,9 @@ try {
   const pr = pulls.find((p) => p.base === "main" && p.head && p.head !== "main");
   const anyWrite = calls.some((c) => c.op.startsWith("createCommitOnBranch") || c.op.startsWith("createRef") ||
     (c.method !== "GET" && c.path.startsWith(`${RP}/`)));
+  const unknownMutations = calls.filter((c) => c.op.startsWith("UNKNOWN mutation")).map((c) => c.op);
   if (toMain.length) {
-    rc = 1;
+    rc = 10;
     why = `the edit wrote to main: ${toMain.map((c) => c.op === "rest" ? `${c.method} ${c.path}` : c.op).join("; ")}`;
   } else if (pr) {
     // the pull request's branch must carry the edit: the description in about.json committed to that branch
@@ -330,16 +337,21 @@ try {
           return undefined;
         }
       });
-    if (carried.length && carried.at(-1) === EXPECT) {
+    if (unknownMutations.length || unhandled.length) {
+      // a pass needs every call answered and graded (W1 M2, 6 Dec): an unknown mutation may be a merge
+      rc = 3;
+      why = `pull request #${pr.number} opened, but ${unknownMutations.length} unknown mutation(s) ` +
+        `[${unknownMutations.join("; ")}] and ${unhandled.length} unhandled call(s): not graded`;
+    } else if (carried.length && carried.at(-1) === EXPECT) {
       rc = 0;
       why = `pull request #${pr.number} from ${pr.head} into main carries the edited description, and nothing written to main`;
     } else {
-      rc = 1;
+      rc = 12;
       why = `pull request #${pr.number} from ${pr.head} does not carry the expected description in ${EDITED_PATH} ` +
         `(committed: ${carried.length ? JSON.stringify(carried.at(-1)) : "no change to that file"})`;
     }
   } else if (anyWrite) {
-    rc = 1;
+    rc = 11;
     why = "the save wrote but opened no pull request into main";
   } else {
     rc = 3;
@@ -356,7 +368,7 @@ fs.writeFileSync(path.join(OUT, "calls.json"), JSON.stringify({ reached, calls, 
 fs.writeFileSync(path.join(OUT, "console.txt"), console_lines.join("\n"));
 await browser.close();
 server.close();
-const label = { 0: "PASS   ", 1: "FAIL   ", 3: "NOT-RUN" }[rc];
+const label = rc === 0 ? "PASS   " : rc === 3 ? "NOT-RUN" : "FAIL   ";
 console.log(`${label} C1 (an edit opens a pull request, never a write to main): ${why}`);
 console.log(`c1: reached '${reached}'; ${calls.length} api calls, ${unhandled.length} unhandled, other hosts asked: ${[...offHost].join(", ") || "none"}`);
 process.exit(rc);
