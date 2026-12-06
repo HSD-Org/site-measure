@@ -1,0 +1,38 @@
+{
+  "schema": "kit-content-page/1",
+  "path": "/contact/",
+  "title": "Affordable SEO & Marketing Services | (214) 494-0282 | HeadStart",
+  "description": "Need SEO & marketing services for your small or local business? Our team can help increase your lead generation online! Call (972) 748-6402",
+  "template": "contact",
+  "updated": "2021-05-26",
+  "body": [
+    {
+      "kind": "heading",
+      "text": "Ready To Get Started?"
+    },
+    {
+      "kind": "paragraph",
+      "text": "Schedule a 15 minute call or fill out our form to learn more about our SEO & marketing services for your business"
+    },
+    {
+      "kind": "heading",
+      "text": "Give us a call for your SEO & Marketing consultation!"
+    },
+    {
+      "kind": "paragraph",
+      "text": "Have questions? We would love to help answer any questions or concerns you may have."
+    },
+    {
+      "kind": "paragraph",
+      "text": "Downtown Dallas, Texas"
+    },
+    {
+      "kind": "paragraph",
+      "text": "(214) 494-0282"
+    },
+    {
+      "kind": "paragraph",
+      "text": "Solutions@HeadStartDigital.com"
+    }
+  ]
+}
