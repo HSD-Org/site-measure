@@ -16,8 +16,8 @@
 //      12 FAIL: the pull request's branch does not carry the edited text.
 //       3 NOT-RUN: the editor never reached a save (the step is named), a call went unanswered, or the
 //          editor sent a mutation the stub does not know. Never a pass.
-// Exit 1 is left to Node itself (an uncaught exception), so a crash can never read as a FAIL verdict
-// (W1 M1, 6 Dec).
+// Exit 1 is left to Node (an uncaught exception, W1 M1). Node also uses 3, 10 and 12 for rare failures of
+// its own (W1 N1), so a code alone is not a verdict: each workflow leg also requires the verdict line.
 import { chromium } from "playwright";
 import crypto from "node:crypto";
 import fs from "node:fs";
