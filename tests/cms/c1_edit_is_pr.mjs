@@ -113,6 +113,13 @@ function graphql(query, vars) {
     return { op: `createRef ${name}`, data: { createRef: { ref: { name: `refs/heads/${name}` } } } };
   }
   if (/mutation/.test(q)) return { op: "other mutation", data: {} };
+  if (q.includes("fork: repository(") && q.includes("base: repository(")) {
+    // the editorial save resolves where to branch from: the "fork" is this repository when no fork is used
+    const b = branchOf(vars?.branch ?? "main");
+    return { op: "fork/base read", data: {
+      fork: { id: "R_stub", ref: { name: "main" }, defaultBranchRef: { name: "main" } },
+      base: { ref: refs.has(b) ? { target: { oid: refs.get(b) } } : null } } };
+  }
   const al = aliased(q);
   if (al) return { op: "aliased read", data: { repository: al } };
   const repo = {};
