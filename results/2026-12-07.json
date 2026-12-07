@@ -1,8 +1,8 @@
 {
  "schema": "site-measure/1",
- "generated_utc": "2026-12-07T18:12:10Z",
+ "generated_utc": "2026-12-07T19:59:27Z",
  "commit": "07f65037b4a22e6d02f659d148ca31193524d88d",
- "run": "47885646544",
+ "run": "47904381277",
  "pages": 9,
  "red_pages": 0,
  "bars_status": "shadow (SO-D398): recorded, not enforced",
@@ -38,22 +38,22 @@
      "seo": 100.0
     },
     "spread": {
-     "performance": 11.0,
+     "performance": 24.0,
      "accessibility": 0.0,
      "best-practices": 0.0,
      "seo": 0.0
     },
     "noisy": true,
     "lab_median": {
-     "lcp_ms": 984.871,
+     "lcp_ms": 1078.279,
      "cls": 0.0,
-     "tbt_ms": 11.0
+     "tbt_ms": 46.0
     },
     "bytes_median": {
-     "script": 190754,
-     "stylesheet": 14286,
+     "script": 190824,
+     "stylesheet": 14278,
      "image": 0,
-     "font": 90443
+     "font": 90436
     },
     "bars": "noisy: spread over 10 points, bars not judged",
     "lighthouse": "13.6.0",
@@ -97,15 +97,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 955.188,
+     "lcp_ms": 1029.922,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13192,
-     "stylesheet": 5320,
+     "script": 13186,
+     "stylesheet": 5332,
      "image": 0,
-     "font": 90654
+     "font": 90651
     },
     "bars": {
      "performance": true,
@@ -157,15 +157,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 945.1579999999999,
+     "lcp_ms": 1026.1170000000002,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13194,
-     "stylesheet": 5318,
+     "script": 13188,
+     "stylesheet": 5332,
      "image": 0,
-     "font": 90656
+     "font": 90651
     },
     "bars": {
      "performance": true,
@@ -217,15 +217,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 959.2510000000001,
+     "lcp_ms": 1006.2490000000003,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13196,
-     "stylesheet": 5318,
+     "script": 13191,
+     "stylesheet": 5332,
      "image": 0,
-     "font": 90656
+     "font": 90652
     },
     "bars": {
      "performance": true,
@@ -277,15 +277,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 979.8229999999999,
+     "lcp_ms": 1046.508,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13195,
-     "stylesheet": 5318,
+     "script": 13187,
+     "stylesheet": 5332,
      "image": 0,
-     "font": 90657
+     "font": 90651
     },
     "bars": {
      "performance": true,
@@ -337,15 +337,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 944.0449999999998,
+     "lcp_ms": 1075.955,
      "cls": 0.0,
-     "tbt_ms": 0.0
+     "tbt_ms": 8.0
     },
     "bytes_median": {
-     "script": 13196,
-     "stylesheet": 5318,
+     "script": 13189,
+     "stylesheet": 5332,
      "image": 0,
-     "font": 90656
+     "font": 90651
     },
     "bars": {
      "performance": true,
@@ -397,15 +397,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 795.7869999999998,
+     "lcp_ms": 873.031,
      "cls": 0.0,
-     "tbt_ms": 5.0
+     "tbt_ms": 10.5
     },
     "bytes_median": {
      "script": 12518,
      "stylesheet": 3384,
      "image": 0,
-     "font": 53035
+     "font": 53041
     },
     "bars": {
      "performance": true,
@@ -457,15 +457,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 793.106,
+     "lcp_ms": 852.4590000000001,
      "cls": 0.0,
-     "tbt_ms": 45.0
+     "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 12519,
+     "script": 12516,
      "stylesheet": 3384,
      "image": 0,
-     "font": 53038
+     "font": 53041
     },
     "bars": {
      "performance": true,
@@ -517,15 +517,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 788.313,
+     "lcp_ms": 842.189,
      "cls": 0.0,
-     "tbt_ms": 53.5
+     "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 12522,
+     "script": 12523,
      "stylesheet": 3384,
      "image": 0,
-     "font": 53035
+     "font": 53041
     },
     "bars": {
      "performance": true,
