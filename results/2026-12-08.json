@@ -1,8 +1,8 @@
 {
  "schema": "site-measure/1",
- "generated_utc": "2026-12-08T12:08:52Z",
+ "generated_utc": "2026-12-08T18:50:35Z",
  "commit": "07f65037b4a22e6d02f659d148ca31193524d88d",
- "run": "48055428567",
+ "run": "48133512107",
  "pages": 9,
  "red_pages": 0,
  "bars_status": "shadow (SO-D398): recorded, not enforced",
@@ -38,22 +38,22 @@
      "seo": 100.0
     },
     "spread": {
-     "performance": 24.0,
+     "performance": 15.0,
      "accessibility": 0.0,
      "best-practices": 0.0,
      "seo": 0.0
     },
     "noisy": true,
     "lab_median": {
-     "lcp_ms": 920.533,
+     "lcp_ms": 1001.221,
      "cls": 0.0,
-     "tbt_ms": 47.5
+     "tbt_ms": 9.500000000000057
     },
     "bytes_median": {
-     "script": 190740,
-     "stylesheet": 14280,
+     "script": 190790,
+     "stylesheet": 14277,
      "image": 0,
-     "font": 90434
+     "font": 90432
     },
     "bars": "noisy: spread over 10 points, bars not judged",
     "lighthouse": "13.6.0",
@@ -97,15 +97,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 959.614,
+     "lcp_ms": 973.7510000000001,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13191,
-     "stylesheet": 5313,
+     "script": 13187,
+     "stylesheet": 5306,
      "image": 0,
-     "font": 90656
+     "font": 90649
     },
     "bars": {
      "performance": true,
@@ -157,15 +157,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 948.4830000000001,
+     "lcp_ms": 970.81,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13190,
-     "stylesheet": 5313,
+     "script": 13187,
+     "stylesheet": 5308,
      "image": 0,
-     "font": 90656
+     "font": 90653
     },
     "bars": {
      "performance": true,
@@ -217,15 +217,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 955.5649999999999,
+     "lcp_ms": 956.206,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
      "script": 13192,
-     "stylesheet": 5313,
+     "stylesheet": 5308,
      "image": 0,
-     "font": 90656
+     "font": 90653
     },
     "bars": {
      "performance": true,
@@ -277,13 +277,13 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 947.834,
+     "lcp_ms": 1737.6689999999999,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13189,
-     "stylesheet": 5313,
+     "script": 13192,
+     "stylesheet": 5308,
      "image": 0,
      "font": 90653
     },
@@ -337,13 +337,13 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 940.7870000000003,
+     "lcp_ms": 954.248,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13193,
-     "stylesheet": 5313,
+     "script": 13190,
+     "stylesheet": 5308,
      "image": 0,
      "font": 90653
     },
@@ -397,15 +397,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 799.643,
+     "lcp_ms": 815.4029999999999,
      "cls": 0.0,
-     "tbt_ms": 0.0
+     "tbt_ms": 13.5
     },
     "bytes_median": {
      "script": 12514,
-     "stylesheet": 3373,
+     "stylesheet": 3384,
      "image": 0,
-     "font": 53037
+     "font": 53035
     },
     "bars": {
      "performance": true,
@@ -457,15 +457,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 799.3979999999999,
+     "lcp_ms": 788.9810000000001,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 12512,
-     "stylesheet": 3373,
+     "script": 12520,
+     "stylesheet": 3384,
      "image": 0,
-     "font": 53037
+     "font": 53035
     },
     "bars": {
      "performance": true,
@@ -517,15 +517,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 790.985,
+     "lcp_ms": 806.9409999999999,
      "cls": 0.0,
-     "tbt_ms": 0.0
+     "tbt_ms": 63.5
     },
     "bytes_median": {
-     "script": 12518,
-     "stylesheet": 3373,
+     "script": 12520,
+     "stylesheet": 3384,
      "image": 0,
-     "font": 53037
+     "font": 53035
     },
     "bars": {
      "performance": true,
