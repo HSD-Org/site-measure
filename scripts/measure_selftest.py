@@ -233,6 +233,30 @@ def cases(m) -> list[tuple[str, bool]]:
             Path(target).write_text(json.dumps(lhr(final=cmd[3])), encoding="utf-8")
         return 0
 
+    # W1 L2: a server whose status line is not HTTP. http.client raises BadStatusLine there, an
+    # HTTPException and not an OSError, so it must be caught by name or it ends the whole run.
+    import socket
+
+    raw = socket.socket()
+    raw.bind(("127.0.0.1", 0))
+    raw.listen(8)
+
+    def not_http():
+        while True:
+            try:
+                conn, _ = raw.accept()
+            except OSError:
+                return
+            with conn:
+                try:
+                    conn.recv(4096)
+                    conn.sendall(b"NOT-HTTP 200 OK\r\n\r\n")
+                except OSError:
+                    pass
+
+    threading.Thread(target=not_http, daemon=True).start()
+    bad_base = f"http://127.0.0.1:{raw.getsockname()[1]}/"
+
     real_gate, real_run = m.GATE, m.run
     try:
         m.GATE = tmp / "no-gate" / "frontend_gate.cjs"
@@ -255,9 +279,25 @@ def cases(m) -> list[tuple[str, bool]]:
         out.append(("a page that never answers is RED", "red" in m.summarise_status(m.page_status("http://127.0.0.1:9/"))))
         out.append(("a 301 left unfollowed is RED, 204 is a page",
                     "red" in m.summarise_status(301) and "red" not in m.summarise_status(204)))
+        out.append(("the 2xx test has a lower bound: 100 and 199 are RED, 200 is a page (W1 L3)",
+                    "red" in m.summarise_status(100) and "red" in m.summarise_status(199)
+                    and "red" not in m.summarise_status(200)))
+        try:
+            st: object = m.page_status(bad_base)
+        except Exception as e:  # noqa: BLE001 (the case reports a crash as a red, not as a crash)
+            st = e
+        out.append(("a status line that is not HTTP reads RED by name, not a crash (W1 L2)",
+                    st == "BadStatusLine" and "red" in m.summarise_status(st)))
+        try:
+            bad_row = m.measure_page({"id": "l", "url": bad_base}, "/", tmp / "w7", 3)
+            l2_row = any("BadStatusLine" in r for r in bad_row["red"])
+        except Exception:  # noqa: BLE001
+            l2_row = False
+        out.append(("a page whose status line is not HTTP is RED and the page is still measured (W1 L2)", l2_row))
     finally:
         m.GATE, m.run = real_gate, real_run
         srv.shutdown()
+        raw.close()
     return out
 
 
@@ -265,6 +305,7 @@ MUTANTS = [
     ("status not read into the reds", '("http", "gate", "lighthouse")', '("gate", "lighthouse")'),
     ("any status accepted", "if isinstance(status, int) and 200 <= status < 300:", "if True:"),
     ("no upper bound on the status", "200 <= status < 300", "200 <= status"),
+    ("no lower bound on the status (W1 L3)", "200 <= status < 300", "status < 300"),
     ("named agent dropped", 'headers={"User-Agent": USER_AGENT}', "headers={}"),
     ("gate rc 1 not red", 'if rc == 1:\n        return {"red"', 'if False:\n        return {"red"'),
     ("gate missing report not red", "except (OSError, ValueError, KeyError, TypeError)",
