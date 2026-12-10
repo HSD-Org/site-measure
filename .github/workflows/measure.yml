@@ -65,19 +65,32 @@ jobs:
           npx --no-install playwright --version
           npx --no-install playwright install --with-deps chromium
 
+      # W1 L1: both gate steps are keyed on the file measure.py runs (gate/gate/frontend_gate.cjs),
+      # not on a file beside it. When the gate is here, a missing lock or sums file fails the run, so
+      # the gate is never run unchecked; when it is not here, measure.py writes "not measured".
       - name: Install the gate's own lock (axe-core), when the gate is here
         run: |
-          if [ -f gate/package-lock.json ]; then
+          if [ -f gate/gate/frontend_gate.cjs ]; then
+            if [ ! -f gate/package-lock.json ]; then
+              echo "::error::the gate is here but gate/package-lock.json is missing"
+              exit 1
+            fi
             npm ci --prefix gate --ignore-scripts --no-audit --no-fund
           else
-            echo "gate/ is not in this repository yet: the gate rows read not measured"
+            echo "gate/ is not in this repository: the gate rows read not measured"
           fi
 
       - name: Gate files equal their sums, and the gate's own self-test passes (each check both ways)
         run: |
-          if [ -f gate/SHA256SUMS.txt ]; then
+          if [ -f gate/gate/frontend_gate.cjs ]; then
+            if [ ! -f gate/SHA256SUMS.txt ]; then
+              echo "::error::the gate is here but gate/SHA256SUMS.txt is missing, so its files cannot be checked"
+              exit 1
+            fi
             (cd gate && sha256sum -c --strict --quiet SHA256SUMS.txt)
             node gate/gate/selftest.cjs
+          else
+            echo "gate/ is not in this repository: no gate self-test to run"
           fi
 
       - name: The measurer's own self-test passes, and each guard switched off turns a case red
