@@ -17,6 +17,7 @@ Not measured here, and recorded as "not measured" with the reason, never as a nu
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import statistics
@@ -152,7 +153,9 @@ def page_status(url: str) -> int | str:
             return int(r.status)
     except urllib.error.HTTPError as e:
         return int(e.code)
-    except (OSError, ValueError) as e:
+    # W1 L2: a status line that is not HTTP raises http.client.BadStatusLine, an HTTPException and
+    # not an OSError; uncaught, it ended the whole run and no page got a reading that day.
+    except (OSError, ValueError, http.client.HTTPException) as e:
         return type(e).__name__
 
 

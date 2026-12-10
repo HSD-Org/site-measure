@@ -306,6 +306,8 @@ MUTANTS = [
     ("any status accepted", "if isinstance(status, int) and 200 <= status < 300:", "if True:"),
     ("no upper bound on the status", "200 <= status < 300", "200 <= status"),
     ("no lower bound on the status (W1 L3)", "200 <= status < 300", "status < 300"),
+    ("HTTPException not caught (W1 L2)", "except (OSError, ValueError, http.client.HTTPException) as e:",
+     "except (OSError, ValueError) as e:"),
     ("named agent dropped", 'headers={"User-Agent": USER_AGENT}', "headers={}"),
     ("gate rc 1 not red", 'if rc == 1:\n        return {"red"', 'if False:\n        return {"red"'),
     ("gate missing report not red", "except (OSError, ValueError, KeyError, TypeError)",
