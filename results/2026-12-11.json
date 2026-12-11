@@ -1,0 +1,548 @@
+{
+ "schema": "site-measure/1",
+ "generated_utc": "2026-12-11T23:49:01Z",
+ "commit": "1a973083e9541f2582ac477fea55c93b8a64a20a",
+ "run": "48899974225",
+ "pages": 9,
+ "red_pages": 0,
+ "bars_status": "shadow (SO-D398): recorded, not enforced",
+ "rows": [
+  {
+   "site": "syncedoffice",
+   "path": "/",
+   "url": "https://syncedoffice.com/",
+   "surface": "marketing",
+   "http": {
+    "status": 200
+   },
+   "gate": {
+    "exit": 2,
+    "passed": false,
+    "failed_checks": [
+     "C1",
+     "C7",
+     "M2",
+     "S4"
+    ],
+    "skipped_checks": [],
+    "axe_serious": 0,
+    "axe_critical": 0,
+    "bar_met": false
+   },
+   "lighthouse": {
+    "runs": 3,
+    "median": {
+     "performance": 100.0,
+     "accessibility": 100.0,
+     "best-practices": 96.0,
+     "seo": 100.0
+    },
+    "spread": {
+     "performance": 13.0,
+     "accessibility": 0.0,
+     "best-practices": 0.0,
+     "seo": 0.0
+    },
+    "noisy": true,
+    "lab_median": {
+     "lcp_ms": 1013.532,
+     "cls": 0.0,
+     "tbt_ms": 22.0
+    },
+    "bytes_median": {
+     "script": 190698,
+     "stylesheet": 14278,
+     "image": 0,
+     "font": 90438
+    },
+    "bars": "noisy: spread over 10 points, bars not judged",
+    "lighthouse": "13.6.0",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "final_url": "https://syncedoffice.com/"
+   },
+   "visual_difference": "not measured: no accepted baseline yet (Lane W accepts one by pull request)",
+   "lead_time": "not measured: the site serves no public build stamp yet (P2)",
+   "red": []
+  },
+  {
+   "site": "headstartdigital",
+   "path": "/",
+   "url": "https://headstartdigital.com/",
+   "surface": "marketing",
+   "http": {
+    "status": 200
+   },
+   "gate": {
+    "exit": 0,
+    "passed": true,
+    "failed_checks": [],
+    "skipped_checks": [],
+    "axe_serious": 0,
+    "axe_critical": 0,
+    "bar_met": true
+   },
+   "lighthouse": {
+    "runs": 3,
+    "median": {
+     "performance": 100.0,
+     "accessibility": 100.0,
+     "best-practices": 100.0,
+     "seo": 100.0
+    },
+    "spread": {
+     "performance": 0.0,
+     "accessibility": 0.0,
+     "best-practices": 0.0,
+     "seo": 0.0
+    },
+    "noisy": false,
+    "lab_median": {
+     "lcp_ms": 961.403,
+     "cls": 0.0,
+     "tbt_ms": 0.0
+    },
+    "bytes_median": {
+     "script": 13185,
+     "stylesheet": 5310,
+     "image": 0,
+     "font": 90659
+    },
+    "bars": {
+     "performance": true,
+     "accessibility": true,
+     "best-practices": true,
+     "seo": true,
+     "lcp_ms": true,
+     "cls": true,
+     "tbt_ms": true
+    },
+    "lighthouse": "13.6.0",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "final_url": "https://headstartdigital.com/"
+   },
+   "visual_difference": "not measured: no accepted baseline yet (Lane W accepts one by pull request)",
+   "lead_time": "not measured: the site serves no public build stamp yet (P2)",
+   "red": []
+  },
+  {
+   "site": "headstartdigital",
+   "path": "/about/",
+   "url": "https://headstartdigital.com/about/",
+   "surface": "article",
+   "http": {
+    "status": 200
+   },
+   "gate": {
+    "exit": 0,
+    "passed": true,
+    "failed_checks": [],
+    "skipped_checks": [],
+    "axe_serious": 0,
+    "axe_critical": 0,
+    "bar_met": true
+   },
+   "lighthouse": {
+    "runs": 3,
+    "median": {
+     "performance": 100.0,
+     "accessibility": 100.0,
+     "best-practices": 100.0,
+     "seo": 100.0
+    },
+    "spread": {
+     "performance": 0.0,
+     "accessibility": 0.0,
+     "best-practices": 0.0,
+     "seo": 0.0
+    },
+    "noisy": false,
+    "lab_median": {
+     "lcp_ms": 986.477,
+     "cls": 0.0,
+     "tbt_ms": 0.0
+    },
+    "bytes_median": {
+     "script": 13186,
+     "stylesheet": 5310,
+     "image": 0,
+     "font": 90662
+    },
+    "bars": {
+     "performance": true,
+     "accessibility": true,
+     "best-practices": true,
+     "seo": true,
+     "lcp_ms": true,
+     "cls": true,
+     "tbt_ms": true
+    },
+    "lighthouse": "13.6.0",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "final_url": "https://headstartdigital.com/about/"
+   },
+   "visual_difference": "not measured: no accepted baseline yet (Lane W accepts one by pull request)",
+   "lead_time": "not measured: the site serves no public build stamp yet (P2)",
+   "red": []
+  },
+  {
+   "site": "headstartdigital",
+   "path": "/contact/",
+   "url": "https://headstartdigital.com/contact/",
+   "surface": "article",
+   "http": {
+    "status": 200
+   },
+   "gate": {
+    "exit": 0,
+    "passed": true,
+    "failed_checks": [],
+    "skipped_checks": [],
+    "axe_serious": 0,
+    "axe_critical": 0,
+    "bar_met": true
+   },
+   "lighthouse": {
+    "runs": 3,
+    "median": {
+     "performance": 100.0,
+     "accessibility": 100.0,
+     "best-practices": 100.0,
+     "seo": 100.0
+    },
+    "spread": {
+     "performance": 0.0,
+     "accessibility": 0.0,
+     "best-practices": 0.0,
+     "seo": 0.0
+    },
+    "noisy": false,
+    "lab_median": {
+     "lcp_ms": 960.2689999999999,
+     "cls": 0.0,
+     "tbt_ms": 0.0
+    },
+    "bytes_median": {
+     "script": 13184,
+     "stylesheet": 5310,
+     "image": 0,
+     "font": 90662
+    },
+    "bars": {
+     "performance": true,
+     "accessibility": true,
+     "best-practices": true,
+     "seo": true,
+     "lcp_ms": true,
+     "cls": true,
+     "tbt_ms": true
+    },
+    "lighthouse": "13.6.0",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "final_url": "https://headstartdigital.com/contact/"
+   },
+   "visual_difference": "not measured: no accepted baseline yet (Lane W accepts one by pull request)",
+   "lead_time": "not measured: the site serves no public build stamp yet (P2)",
+   "red": []
+  },
+  {
+   "site": "headstartdigital",
+   "path": "/small-business-seo/",
+   "url": "https://headstartdigital.com/small-business-seo/",
+   "surface": "article",
+   "http": {
+    "status": 200
+   },
+   "gate": {
+    "exit": 0,
+    "passed": true,
+    "failed_checks": [],
+    "skipped_checks": [],
+    "axe_serious": 0,
+    "axe_critical": 0,
+    "bar_met": true
+   },
+   "lighthouse": {
+    "runs": 3,
+    "median": {
+     "performance": 100.0,
+     "accessibility": 100.0,
+     "best-practices": 100.0,
+     "seo": 100.0
+    },
+    "spread": {
+     "performance": 0.0,
+     "accessibility": 0.0,
+     "best-practices": 0.0,
+     "seo": 0.0
+    },
+    "noisy": false,
+    "lab_median": {
+     "lcp_ms": 977.8100000000002,
+     "cls": 0.0,
+     "tbt_ms": 0.0
+    },
+    "bytes_median": {
+     "script": 13188,
+     "stylesheet": 5310,
+     "image": 0,
+     "font": 90662
+    },
+    "bars": {
+     "performance": true,
+     "accessibility": true,
+     "best-practices": true,
+     "seo": true,
+     "lcp_ms": true,
+     "cls": true,
+     "tbt_ms": true
+    },
+    "lighthouse": "13.6.0",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "final_url": "https://headstartdigital.com/small-business-seo/"
+   },
+   "visual_difference": "not measured: no accepted baseline yet (Lane W accepts one by pull request)",
+   "lead_time": "not measured: the site serves no public build stamp yet (P2)",
+   "red": []
+  },
+  {
+   "site": "headstartdigital",
+   "path": "/our-work/",
+   "url": "https://headstartdigital.com/our-work/",
+   "surface": "article",
+   "http": {
+    "status": 200
+   },
+   "gate": {
+    "exit": 0,
+    "passed": true,
+    "failed_checks": [],
+    "skipped_checks": [],
+    "axe_serious": 0,
+    "axe_critical": 0,
+    "bar_met": true
+   },
+   "lighthouse": {
+    "runs": 3,
+    "median": {
+     "performance": 100.0,
+     "accessibility": 100.0,
+     "best-practices": 100.0,
+     "seo": 100.0
+    },
+    "spread": {
+     "performance": 0.0,
+     "accessibility": 0.0,
+     "best-practices": 0.0,
+     "seo": 0.0
+    },
+    "noisy": false,
+    "lab_median": {
+     "lcp_ms": 966.6119999999999,
+     "cls": 0.0,
+     "tbt_ms": 0.0
+    },
+    "bytes_median": {
+     "script": 13189,
+     "stylesheet": 5310,
+     "image": 0,
+     "font": 90662
+    },
+    "bars": {
+     "performance": true,
+     "accessibility": true,
+     "best-practices": true,
+     "seo": true,
+     "lcp_ms": true,
+     "cls": true,
+     "tbt_ms": true
+    },
+    "lighthouse": "13.6.0",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "final_url": "https://headstartdigital.com/our-work/"
+   },
+   "visual_difference": "not measured: no accepted baseline yet (Lane W accepts one by pull request)",
+   "lead_time": "not measured: the site serves no public build stamp yet (P2)",
+   "red": []
+  },
+  {
+   "site": "mindfulneurobics",
+   "path": "/",
+   "url": "https://mindfulneurobics.com/",
+   "surface": "marketing",
+   "http": {
+    "status": 200
+   },
+   "gate": {
+    "exit": 0,
+    "passed": true,
+    "failed_checks": [],
+    "skipped_checks": [],
+    "axe_serious": 0,
+    "axe_critical": 0,
+    "bar_met": true
+   },
+   "lighthouse": {
+    "runs": 3,
+    "median": {
+     "performance": 100.0,
+     "accessibility": 100.0,
+     "best-practices": 100.0,
+     "seo": 100.0
+    },
+    "spread": {
+     "performance": 0.0,
+     "accessibility": 0.0,
+     "best-practices": 0.0,
+     "seo": 0.0
+    },
+    "noisy": false,
+    "lab_median": {
+     "lcp_ms": 822.1849999999998,
+     "cls": 0.0,
+     "tbt_ms": 0.0
+    },
+    "bytes_median": {
+     "script": 12512,
+     "stylesheet": 3381,
+     "image": 0,
+     "font": 53047
+    },
+    "bars": {
+     "performance": true,
+     "accessibility": true,
+     "best-practices": true,
+     "seo": true,
+     "lcp_ms": true,
+     "cls": true,
+     "tbt_ms": true
+    },
+    "lighthouse": "13.6.0",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "final_url": "https://mindfulneurobics.com/"
+   },
+   "visual_difference": "not measured: no accepted baseline yet (Lane W accepts one by pull request)",
+   "lead_time": "not measured: the site serves no public build stamp yet (P2)",
+   "red": []
+  },
+  {
+   "site": "mindfulneurobics",
+   "path": "/library/",
+   "url": "https://mindfulneurobics.com/library/",
+   "surface": "article",
+   "http": {
+    "status": 200
+   },
+   "gate": {
+    "exit": 0,
+    "passed": true,
+    "failed_checks": [],
+    "skipped_checks": [],
+    "axe_serious": 0,
+    "axe_critical": 0,
+    "bar_met": true
+   },
+   "lighthouse": {
+    "runs": 3,
+    "median": {
+     "performance": 100.0,
+     "accessibility": 100.0,
+     "best-practices": 100.0,
+     "seo": 100.0
+    },
+    "spread": {
+     "performance": 0.0,
+     "accessibility": 0.0,
+     "best-practices": 0.0,
+     "seo": 0.0
+    },
+    "noisy": false,
+    "lab_median": {
+     "lcp_ms": 820.8720000000001,
+     "cls": 0.0,
+     "tbt_ms": 0.0
+    },
+    "bytes_median": {
+     "script": 12514,
+     "stylesheet": 3381,
+     "image": 0,
+     "font": 53050
+    },
+    "bars": {
+     "performance": true,
+     "accessibility": true,
+     "best-practices": true,
+     "seo": true,
+     "lcp_ms": true,
+     "cls": true,
+     "tbt_ms": true
+    },
+    "lighthouse": "13.6.0",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "final_url": "https://mindfulneurobics.com/library/"
+   },
+   "visual_difference": "not measured: no accepted baseline yet (Lane W accepts one by pull request)",
+   "lead_time": "not measured: the site serves no public build stamp yet (P2)",
+   "red": []
+  },
+  {
+   "site": "mindfulneurobics",
+   "path": "/starter-guide/",
+   "url": "https://mindfulneurobics.com/starter-guide/",
+   "surface": "article",
+   "http": {
+    "status": 200
+   },
+   "gate": {
+    "exit": 0,
+    "passed": true,
+    "failed_checks": [],
+    "skipped_checks": [],
+    "axe_serious": 0,
+    "axe_critical": 0,
+    "bar_met": true
+   },
+   "lighthouse": {
+    "runs": 3,
+    "median": {
+     "performance": 100.0,
+     "accessibility": 100.0,
+     "best-practices": 100.0,
+     "seo": 100.0
+    },
+    "spread": {
+     "performance": 1.0,
+     "accessibility": 0.0,
+     "best-practices": 0.0,
+     "seo": 0.0
+    },
+    "noisy": false,
+    "lab_median": {
+     "lcp_ms": 799.6440000000001,
+     "cls": 0.0,
+     "tbt_ms": 13.5
+    },
+    "bytes_median": {
+     "script": 12512,
+     "stylesheet": 3381,
+     "image": 0,
+     "font": 53047
+    },
+    "bars": {
+     "performance": true,
+     "accessibility": true,
+     "best-practices": true,
+     "seo": true,
+     "lcp_ms": true,
+     "cls": true,
+     "tbt_ms": true
+    },
+    "lighthouse": "13.6.0",
+    "agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "final_url": "https://mindfulneurobics.com/starter-guide/"
+   },
+   "visual_difference": "not measured: no accepted baseline yet (Lane W accepts one by pull request)",
+   "lead_time": "not measured: the site serves no public build stamp yet (P2)",
+   "red": []
+  }
+ ]
+}
