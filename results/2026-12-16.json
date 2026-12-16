@@ -1,8 +1,8 @@
 {
  "schema": "site-measure/1",
- "generated_utc": "2026-12-16T02:34:27Z",
+ "generated_utc": "2026-12-16T17:30:05Z",
  "commit": "1a973083e9541f2582ac477fea55c93b8a64a20a",
- "run": "49701626409",
+ "run": "49858300313",
  "pages": 9,
  "red_pages": 0,
  "bars_status": "shadow (SO-D398): recorded, not enforced",
@@ -38,20 +38,20 @@
      "seo": 100.0
     },
     "spread": {
-     "performance": 12.0,
+     "performance": 11.0,
      "accessibility": 0.0,
      "best-practices": 0.0,
      "seo": 0.0
     },
     "noisy": true,
     "lab_median": {
-     "lcp_ms": 994.3050000000001,
+     "lcp_ms": 916.985,
      "cls": 0.0,
-     "tbt_ms": 23.5
+     "tbt_ms": 30.5
     },
     "bytes_median": {
-     "script": 190622,
-     "stylesheet": 14279,
+     "script": 190608,
+     "stylesheet": 14285,
      "image": 0,
      "font": 90437
     },
@@ -97,15 +97,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 946.2429999999998,
+     "lcp_ms": 954.266,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13190,
+     "script": 13189,
      "stylesheet": 5307,
      "image": 0,
-     "font": 90662
+     "font": 90659
     },
     "bars": {
      "performance": true,
@@ -157,12 +157,12 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 980.758,
+     "lcp_ms": 956.327,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13190,
+     "script": 13191,
      "stylesheet": 5307,
      "image": 0,
      "font": 90659
@@ -217,12 +217,12 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 930.3620000000001,
+     "lcp_ms": 935.152,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13191,
+     "script": 13189,
      "stylesheet": 5307,
      "image": 0,
      "font": 90659
@@ -277,15 +277,15 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 944.234,
+     "lcp_ms": 924.915,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 13185,
+     "script": 13194,
      "stylesheet": 5307,
      "image": 0,
-     "font": 90659
+     "font": 90665
     },
     "bars": {
      "performance": true,
@@ -337,7 +337,7 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 971.913,
+     "lcp_ms": 933.3359999999999,
      "cls": 0.0,
      "tbt_ms": 0.0
     },
@@ -397,12 +397,12 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 793.2320000000001,
+     "lcp_ms": 803.915,
      "cls": 0.0,
-     "tbt_ms": 0.0
+     "tbt_ms": 62.0
     },
     "bytes_median": {
-     "script": 12517,
+     "script": 12516,
      "stylesheet": 3370,
      "image": 0,
      "font": 53044
@@ -457,12 +457,12 @@
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 780.1479999999999,
+     "lcp_ms": 797.882,
      "cls": 0.0,
-     "tbt_ms": 12.0
+     "tbt_ms": 9.0
     },
     "bytes_median": {
-     "script": 12516,
+     "script": 12519,
      "stylesheet": 3370,
      "image": 0,
      "font": 53044
@@ -510,19 +510,19 @@
      "seo": 100.0
     },
     "spread": {
-     "performance": 1.0,
+     "performance": 0.0,
      "accessibility": 0.0,
      "best-practices": 0.0,
      "seo": 0.0
     },
     "noisy": false,
     "lab_median": {
-     "lcp_ms": 777.994,
+     "lcp_ms": 774.8079999999999,
      "cls": 0.0,
-     "tbt_ms": 8.0
+     "tbt_ms": 0.0
     },
     "bytes_median": {
-     "script": 12521,
+     "script": 12516,
      "stylesheet": 3370,
      "image": 0,
      "font": 53044
